@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>سامانه درخواست خرید کالا</title>
+</head>
+
+<body>
+    <h1>سامانه درخواست خرید کالا</h1>
+
+    <p>فرانت‌اند با موفقیت اجرا شد.</p>
+
+    <button id="check-backend">
+        بررسی ارتباط با بک‌اند
+    </button>
+
+    <pre id="result" dir="ltr"></pre>
+
+    <script>
+        const button = document.getElementById('check-backend');
+        const result = document.getElementById('result');
+
+        button.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/v1/health');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                result.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                result.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+
+</html>
