@@ -4,6 +4,8 @@ declare(strict_types=1);
 use App\Core\Database\ConnectionFactory;
 use App\Core\Http\JsonResponse;
 use App\Core\Http\Router;
+use App\Core\Http\Csrf;
+use App\Modules\PurchaseRequest\Controllers\PurchaseRequestController;
 use App\Modules\DynamicForm\Repositories\FieldDefinitionRepository;
 use App\Modules\UniversityUnit\Controllers\UniversityUnitController;
 use App\Modules\UniversityUnit\Repositories\UniversityUnitRepository;
@@ -32,5 +34,13 @@ return static function (Router $router): void {
             return;
         }
         $controller()->fields((int) $id);
+    });
+
+    $router->add('GET', '/api/v1/csrf-token', static function (): void {
+        JsonResponse::send(['status' => 'success', 'data' => ['token' => Csrf::token()]]);
+    });
+
+    $router->add('POST', '/api/v1/purchase-requests', static function (): void {
+        (new PurchaseRequestController())->store();
     });
 };
