@@ -26,4 +26,17 @@ final class FieldDefinitionRepository
         }
         return $fields;
     }
+
+    // Lock the current definition while the purchase transaction is open.
+    public function currentFields(int $unit): array
+    {
+        $query = $this->pdo->prepare(
+            "SELECT id, label, column_name, is_required, field_type, validation_rules
+             FROM field_definitions
+             WHERE university_unit_id = ? AND is_active = 1 AND schema_status = 'ready'
+             ORDER BY sort_order, id FOR SHARE"
+        );
+        $query->execute([$unit]);
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

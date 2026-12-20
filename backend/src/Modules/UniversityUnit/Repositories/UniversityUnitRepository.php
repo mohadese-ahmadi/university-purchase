@@ -26,4 +26,16 @@ final class UniversityUnitRepository
         $query->execute(['id' => $id]);
         return $query->fetchColumn() !== false;
     }
+
+    // Lock the current definition while the purchase transaction is open.
+    public function currentTable(int $unit): ?string
+    {
+        $query = $this->pdo->prepare(
+            "SELECT detail_table_name FROM university_units
+             WHERE id = ? AND is_active = 1 AND schema_status = 'ready' FOR SHARE"
+        );
+        $query->execute([$unit]);
+        $table = $query->fetchColumn();
+        return $table === false ? null : $table;
+    }
 }
