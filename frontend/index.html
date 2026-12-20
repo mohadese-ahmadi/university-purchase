@@ -1,47 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
-
-<head>
-    <meta charset="UTF-8">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>سامانه درخواست خرید کالا</title>
-</head>
-
-<body>
-    <h1>سامانه درخواست خرید کالا</h1>
-
-    <p>فرانت‌اند با موفقیت اجرا شد.</p>
-
-    <button id="check-backend">
-        بررسی ارتباط با بک‌اند
-    </button>
-
-    <pre id="result" dir="ltr"></pre>
-
-    <script>
-        const button = document.getElementById('check-backend');
-        const result = document.getElementById('result');
-
-        button.addEventListener('click', async () => {
-            try {
-                const response = await fetch('/api/v1/health');
-
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-
-                result.textContent = JSON.stringify(data, null, 2);
-            } catch (error) {
-                result.textContent = error.message;
-            }
-        });
-    </script>
-</body>
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>درخواست خرید کالا | تدارکات دانشگاه</title>
+    <link rel="stylesheet" href="/assets/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="/assets/css/site.css" />
+    <script type="module" src="/assets/js/app.js"></script>
+  </head>
+  <body>
+    <div id="shade" hidden></div>
+    <aside id="side">
+      <div class="brand">
+        <b data-icon="logo"></b>
+        <div>تدارکات<span>سامانه خرید دانشگاه</span></div>
+      </div>
+      <nav aria-label="منوی اصلی">
+        <button data-page="form" class="selected"><i data-icon="add"></i>درخواست خرید کالا</button>
+        <section id="privateNav"></section>
+      </nav>
+      <div class="campus"></div>
+      <div class="account">
+        <i data-icon="person"></i>
+        <div><b id="name">کاربر مهمان</b><button id="login">ورود به سامانه</button></div>
+        <i data-icon="exit"></i>
+      </div>
+    </aside>
+    <div id="shell">
+      <header>
+        <button id="menu" aria-label="منو" aria-controls="side" aria-expanded="false">
+          <i data-icon="menu"></i></button
+        ><i data-icon="home"></i><span>خانه</span><i data-icon="left"></i
+        ><b id="crumb">درخواست خرید کالا</b><time><i data-icon="date"></i></time>
+      </header>
+      <main>
+        <section id="formPage">
+          <h1>درخواست خرید کالا</h1>
+          <p class="intro">
+            مشخصات کالا و واحد دانشگاهی را وارد کنید. فیلدهای ستاره‌دار الزامی‌اند.
+          </p>
+          <div class="layout">
+            <form id="purchase" novalidate>
+              <section class="panel">
+                <h2><i data-icon="box"></i>مشخصات کالا</h2>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label for="item">عنوان کالا</label
+                    ><input
+                      id="item"
+                      name="item_title"
+                      class="form-control"
+                      maxlength="200"
+                      required
+                      placeholder="مثلاً لپ‌تاپ یا صندلی اداری"
+                    />
+                  </div>
+                  <div class="col-sm-5">
+                    <label for="qty">تعداد</label>
+                    <div class="field">
+                      <input
+                        id="qty"
+                        name="quantity"
+                        class="form-control"
+                        inputmode="numeric"
+                        placeholder="۰"
+                        required
+                      /><span>عدد</span>
+                    </div>
+                  </div>
+                  <div class="col-sm-7">
+                    <label for="price">قیمت تقریبی هر واحد</label>
+                    <div class="field">
+                      <input
+                        id="price"
+                        name="unit_price"
+                        class="form-control"
+                        inputmode="numeric"
+                        placeholder="۰"
+                        required
+                      /><span>تومان</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="panel">
+                <h2><i data-icon="uni"></i>اطلاعات واحد دانشگاهی</h2>
+                <label for="unit">واحد دانشگاهی</label>
+                <select id="unit" name="university_unit_id" class="form-select" required disabled>
+                  <option value="">در حال دریافت واحدها…</option>
+                </select>
+                <div id="extra" aria-live="polite"></div>
+              </section>
+              <div id="message" role="alert" hidden></div>
+              <div class="actions">
+                <button type="submit" class="primary" id="submit">
+                  <i data-icon="send"></i>ثبت درخواست</button
+                ><button type="button" class="secondary" id="clear">
+                  <i data-icon="reset"></i>پاک کردن فرم
+                </button>
+              </div>
+            </form>
+            <div class="summary">
+              <section class="panel">
+                <h2><i data-icon="receipt"></i>خلاصه درخواست</h2>
+                <img src="/assets/images/parcel.svg" alt="" width="216" height="127" />
+                <dl>
+                  <div>
+                    <dt>عنوان کالا</dt>
+                    <dd id="outItem">—</dd>
+                  </div>
+                  <div>
+                    <dt>تعداد</dt>
+                    <dd id="outQty">—</dd>
+                  </div>
+                  <div>
+                    <dt>قیمت واحد</dt>
+                    <dd id="outPrice">—</dd>
+                  </div>
+                  <div>
+                    <dt>واحد دانشگاهی</dt>
+                    <dd id="outUnit">—</dd>
+                  </div>
+                </dl>
+                <div class="total">
+                  مبلغ تقریبی کل
+                  <div><strong id="total">۰</strong> تومان</div>
+                </div>
+              </section>
+              <div class="tip">
+                <i data-icon="info"></i>
+                <div>ثبت درخواست به ورود نیاز ندارد. پس از ثبت، شماره درخواست را نگه دارید.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="other" hidden></section>
+      </main>
+    </div>
+    <dialog id="modal"><div id="contents"></div></dialog>
+  </body>
 </html>
