@@ -19,11 +19,16 @@ services:
     image: university-purchase-php:dev
 
     build:
-      context: ./docker/php
-      dockerfile: Dockerfile
+      context: ./backend
+      dockerfile: ../docker/php/Dockerfile
 
     volumes:
-      - ./backend:/var/www/html
+      - ./backend/bin:/var/www/html/bin:ro
+      - ./backend/database:/var/www/html/database:ro
+      - ./backend/public:/var/www/html/public:ro
+      - ./backend/routes:/var/www/html/routes:ro
+      - ./backend/src:/var/www/html/src:ro
+      - ./backend/tests:/var/www/html/tests:ro
 
     environment:
       APP_ENV: ${APP_ENV}
@@ -52,6 +57,10 @@ services:
 
     volumes:
       - mysql_data:/var/lib/mysql
+      # MySQL runs these files in order only when initializing a new data directory.
+      - ./backend/database/migrations/001_create_initial_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./backend/database/migrations/002_bool.sql:/docker-entrypoint-initdb.d/002_bool.sql:ro
+      - ./backend/database/seeders/001_seed_university_units.sql:/docker-entrypoint-initdb.d/003_seed.sql:ro
 
     healthcheck:
       test:
