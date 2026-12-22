@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Purchase | Swagger UI</title>
+<link rel="stylesheet" href="swagger-ui.css">
+<div id="swagger-ui"></div>
+<script src="swagger-ui-bundle.js"></script>
+<script>
+SwaggerUIBundle({
+  dom_id: '#swagger-ui',
+  url: './openapi.json',
+  validatorUrl: null,
+  deepLinking: true,
+  requestInterceptor: async request => {
+    const target = new URL(request.url, location.href);
+    if (target.origin !== location.origin) throw new Error('Only local API requests allowed');
+    if (request.method === 'POST' && target.pathname.startsWith('/api/v1/')) {
+      const response = await fetch('/api/v1/csrf-token', {cache: 'no-store'});
+      if (!response.ok) throw new Error('Cannot start a session');
+      request.headers['X-CSRF-Token'] = (await response.json()).data.token;
+    }
+    return request;
+  }
+});
+</script>
+</html>

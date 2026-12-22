@@ -13,7 +13,7 @@ document
   );
 const form = $("purchase"),
   unit = $("unit"),
-  extra = $("extra");
+  dynamicFields = $("dynamicFields");
 let definitions = [],
   revision = 0,
   ready = false,
@@ -62,7 +62,7 @@ function retry(target, fn) {
   target.replaceChildren("دریافت اطلاعات ممکن نشد.", button);
 }
 async function loadUnits() {
-  extra.replaceChildren();
+  dynamicFields.replaceChildren();
   try {
     const rows = await api("/university-units");
     unit.replaceChildren(
@@ -71,7 +71,7 @@ async function loadUnits() {
     rows.forEach((u) => unit.add(new Option(u.title, u.id)));
     unit.disabled = !rows.length;
   } catch {
-    retry(extra, loadUnits);
+    retry(dynamicFields, loadUnits);
   }
 }
 async function loadFields() {
@@ -80,14 +80,14 @@ async function loadFields() {
   summary();
   ready = false;
   definitions = [];
-  extra.replaceChildren();
+  dynamicFields.replaceChildren();
   if (!unit.value) return;
-  extra.textContent = "در حال دریافت فیلدها…";
+  dynamicFields.textContent = "در حال دریافت فیلدها…";
   try {
     const rows = await api("/university-units/" + unit.value + "/fields");
     if (current !== revision) return;
     definitions = rows;
-    extra.replaceChildren(
+    dynamicFields.replaceChildren(
       node(
         "h3",
         rows.length
@@ -98,7 +98,7 @@ async function loadFields() {
     for (const f of rows) {
       const wrap = node("div"),
         label = node("label", f.label),
-        input = node(f.field_type === "textarea" ? "textarea" : "input");
+        input = node(f.field_type === "bool" ? "select" : f.field_type === "textarea" ? "textarea" : "input");
       input.id = label.htmlFor = "field-" + f.id;
       input.name = "fields." + f.id;
       input.className = "form-control";
@@ -106,17 +106,33 @@ async function loadFields() {
       input.placeholder = f.label + " را وارد کنید";
       if (f.field_type === "number") input.inputMode = "numeric";
       if (f.field_type === "textarea") input.rows = 3;
+      if (f.field_type === "bool") {
+        input.className = "form-select";
+        input.add(new Option("انتخاب کنید", ""));
+        input.add(new Option("بله", "true"));
+        input.add(new Option("خیر", "false"));
+      }
+      if (f.is_required) label.append(" *");
       wrap.append(label, input);
+      const rules = f.validation_rules || {};
+      const format = (v) => f.field_type === "date"
+        ? new Date(v + "T00:00:00Z").toLocaleDateString("fa-IR-u-ca-persian", {timeZone: "UTC"})
+        : fa(v);
+      const hints = [];
+      if (rules.max_length) hints.push("حداکثر " + fa(rules.max_length) + " کارکتر");
+      // if (rules.min != null) hints.push("حداقل " + format(rules.min));
+      // if (rules.max != null) hints.push("حداکثر " + format(rules.max));
+      if (hints.length) wrap.append(node("small", hints.join("، ")));
       if (f.field_type === "date") {
         input.dir = "ltr";
         input.placeholder = "۱۴۰۵/۰۱/۱۵";
         wrap.append(node("small", "تاریخ شمسی را به صورت سال/ماه/روز وارد کنید."));
       }
-      extra.append(wrap);
+      dynamicFields.append(wrap);
     }
     ready = true;
   } catch {
-    if (current === revision) retry(extra, loadFields);
+    if (current === revision) retry(dynamicFields, loadFields);
   }
 }
 function reset() {
@@ -126,7 +142,7 @@ function reset() {
   definitions = [];
   ready = false;
   clearErrors();
-  extra.replaceChildren();
+  dynamicFields.replaceChildren();
   summary();
   if (unit.disabled) loadUnits();
 }
@@ -167,11 +183,21 @@ form.onsubmit = async (e) => {
       if (f.is_required) bad[key] = "این فیلد الزامی است.";
       continue;
     }
+    const rules = f.validation_rules || {};
+    if (f.field_type === "bool") v = v === "true";
     if (f.field_type === "date") {
       v = gregorian(v);
       if (!v) bad[key] = "تاریخ شمسی معتبر وارد کنید.";
+      else if (v < rules.min || v > rules.max) bad[key] = "تاریخ خارج از محدوده مجاز است.";
     }
-    if (f.field_type === "number") v = latin(v);
+    if (f.field_type === "number") {
+      v = latin(v);
+      if (!/^-?\d{1,19}$/.test(v)) bad[key] = "عدد صحیح وارد کنید.";
+      else if (BigInt(v) < rules.min || BigInt(v) > rules.max)
+        bad[key] = "عدد خارج از محدوده مجاز است.";
+    }
+    if (rules.max_length && Array.from(v).length > rules.max_length)
+      bad[key] = "طول متن بیشتر از حد مجاز است.";
     fields[f.id] = v;
   }
   if (Object.keys(bad).length) return errors(bad);

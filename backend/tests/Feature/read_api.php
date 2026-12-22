@@ -44,4 +44,6 @@ foreach ([
 request('/university-units/999999999/fields', 404);
 request('/unknown', 404);
 request('/university-units', 405, 'POST');
-echo "All 7 API checks passed.\n";
+request("/admin/purchase-requests", 401);
+request("/admin/purchase-requests/1", 401);
+echo "All 9 API checks passed.\n";

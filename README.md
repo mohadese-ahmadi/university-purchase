@@ -1,35 +1,26 @@
-# University Purchase Request System
+# سامانه درخواست خرید کالا
 
-A web-based purchase request management system
-with dynamic forms for university units.
+ثبت درخواست خرید بدون ورود امکان‌پذیر است. فقط مدیر می‌تواند واحد دانشگاهی تعریف کند و درخواست‌های ثبت‌شده را ببیند.
 
-## Technology Stack
 
-- PHP 8.3
-- MySQL 8.0
-- Bootstrap 5
-- Vanilla JavaScript
-- Nginx
-- Docker Compose
-- Composer
+## 1. آماده‌سازی دیتابیس اولیه
 
-## Architecture
+Docker در اولین اجرا دیتابیس را می‌سازد. برای ایجاد جدول‌ها و افزودن دانشکده‌های نمونه مهندسی و ادبیات، دستور زیر را فقط یک بار روی دیتابیس خالی اجرا کنید.
 
-- Modular Monolith
-- REST API
-- Service Layer
-- Repository Pattern
-- Separate Frontend and Backend
+```bash
+bash backend/database/setup-local.sh
+```
 
-## Planned Features
+## 2. ساخت اولین مدیر
 
-- Public purchase request submission
-- Dynamic form generation
-- University unit management
-- Configurable field validation
-- Admin authentication
-- API documentation
+برای دریافت کد یک‌بارمصرف، دستور زیر را اجرا کنید.
 
-## Project Status
+```bash
+docker compose exec php php bin/setup-code.php
+```
 
-Under development.
+تا ۱۰ دقیقه [فرم ساخت اولین مدیر](http://localhost:8080/#setup) را در یک تب جدید باز کنید. کد نمایش‌داده‌شده در ترمینال، نام کاربری انگلیسی و رمز عبور حداقل ۱۲ نویسه‌ای را وارد کنید و «ثبت و ورود» را بزنید.
+
+این فرم از `POST /api/v1/auth/setup` استفاده می‌کند. بعد از ساخت اولین مدیر، برای ورودهای بعدی از گزینه «ورود به سامانه» در [صفحه اصلی](http://localhost:8080/) استفاده کنید.
+
+[مستندات API در Swagger](http://localhost:8080/docs/)
