@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "University Purchase API",
-    "version": "1.1.0",
-    "description": "Try it out writes real data. Swagger UI supplies CSRF automatically. For admin calls, sign in on the same host. Avoid real credentials in examples or screenshots."
+    "version": "1.2.0",
+    "description": "First administrator on a new database: run `docker compose exec php php bin/setup-code.php`, then open [first-time setup](/#setup) within 10 minutes. For an existing administrator, sign in on the [home page](/) in this browser. Try it out writes real data. Swagger UI supplies CSRF automatically. For admin calls, sign in on the same host. Avoid real credentials in examples or screenshots."
   },
   "servers": [
     {
@@ -711,6 +711,9 @@
                               "properties": {
                                 "units": {
                                   "type": "string"
+                                },
+                                "purchases": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -770,7 +773,7 @@
         "tags": [
           "Authentication"
         ],
-        "description": "Run docker compose exec php php bin/setup-code.php. Code lasts 10 minutes. Username 3–48 ASCII letters, digits, dot, underscore or hyphen. Password at least 12 characters and at most 72 bytes.",
+        "description": "Run docker compose exec php php bin/setup-code.php. Code lasts 10 minutes. Username 3–48 ASCII letters, digits, dot, underscore or hyphen. Password at least 12 characters and at most 72 bytes. Use [the setup form](/#setup) on a fresh page. Only the first admin can register. Setup signs the new admin in. For later logins use POST /auth/login.",
         "responses": {
           "200": {
             "description": "Success",
@@ -1591,6 +1594,259 @@
             "session": []
           }
         ]
+      }
+    },
+    "/admin/purchase-requests": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "List purchases, newest first, 20 per page",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer",
+                                "format": "int64",
+                                "minimum": 1
+                              },
+                              "item_title": {
+                                "type": "string"
+                              },
+                              "unit_title": {
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "format": "int64",
+                                "minimum": 1
+                              },
+                              "unit_price": {
+                                "type": "string",
+                                "description": "Whole tomans as a decimal string"
+                              },
+                              "created_at": {
+                                "type": "integer",
+                                "format": "int64",
+                                "minimum": 1,
+                                "description": "Unix timestamp in seconds"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "item_title",
+                              "unit_title",
+                              "quantity",
+                              "unit_price",
+                              "created_at"
+                            ]
+                          }
+                        },
+                        "page": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1
+                        },
+                        "has_next": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "items",
+                        "page",
+                        "has_next"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Admin required"
+          },
+          "500": {
+            "description": "Server error"
+          },
+          "400": {
+            "description": "Invalid page"
+          }
+        }
+      }
+    },
+    "/admin/purchase-requests/{id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Purchase details with submitted answers",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1
+                        },
+                        "item_title": {
+                          "type": "string"
+                        },
+                        "unit_title": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1
+                        },
+                        "unit_price": {
+                          "type": "string",
+                          "description": "Whole tomans as a decimal string"
+                        },
+                        "created_at": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1,
+                          "description": "Unix timestamp in seconds"
+                        },
+                        "unit_id": {
+                          "type": "integer",
+                          "format": "int64",
+                          "minimum": 1
+                        },
+                        "answers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "type",
+                              "value"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "item_title",
+                        "unit_title",
+                        "quantity",
+                        "unit_price",
+                        "created_at",
+                        "unit_id",
+                        "answers"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Admin required"
+          },
+          "500": {
+            "description": "Server error"
+          },
+          "404": {
+            "description": "Unknown purchase"
+          }
+        }
       }
     }
   },
