@@ -62,6 +62,13 @@ final class PurchaseValidator
                         $errors[$key] = "متن حداکثر $max نویسه باشد.";
                     }
                     break;
+                case 'bool':
+                    if (!is_bool($value)) {
+                        $errors[$key] = 'بله یا خیر را انتخاب کنید.';
+                    } else {
+                        $value = (int) $value;
+                    }
+                    break;
                 case 'number':
                     $value = $this->integer($value);
                     if ($value === null || $value < ($rules['min'] ?? PHP_INT_MIN)

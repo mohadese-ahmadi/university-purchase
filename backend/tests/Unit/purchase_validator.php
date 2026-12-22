@@ -28,3 +28,19 @@ foreach ([['text','  ','{}'],['textarea','سلام','{"max_length":3}'],['number
     reject(fn() => $v->answers([1=>$bad], [$def]), 'fields.1');
 }
 echo "All 12 validation checks passed.\n";
+
+$flag = ['id'=>2, 'label'=>'flag', 'is_required'=>1, 'field_type'=>'bool',
+    'column_name'=>'flag', 'validation_rules'=>'{}'];
+foreach ([true, false] as $value) {
+    if ($v->answers([2=>$value], [$flag]) !== ['flag'=>(int)$value]) {
+        throw new RuntimeException('Incorrect boolean value');
+    }
+}
+foreach ([null, '', 0, 1, 'true', 'false', []] as $bad) {
+    reject(fn() => $v->answers([2=>$bad], [$flag]), 'fields.2');
+}
+$flag['is_required'] = 0;
+if ($v->answers([], [$flag]) !== []) {
+    throw new RuntimeException('An unanswered optional boolean must remain unset');
+}
+echo "Boolean validation checks passed.\n";

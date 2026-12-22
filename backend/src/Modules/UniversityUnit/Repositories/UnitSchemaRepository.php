@@ -18,7 +18,7 @@ final class UnitSchemaRepository
         $columns = [];
         foreach ($fields as $field) {
             if (!preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $field['name'])
-                || !in_array($field['sqlType'], ['VARCHAR(255)', 'TEXT', 'DATE', 'BIGINT'], true)) {
+                || !in_array($field['sqlType'], ['VARCHAR(255)', 'TEXT', 'DATE', 'BIGINT', 'BOOLEAN'], true)) {
                 throw new \LogicException('Invalid column');
             }
             $columns[] = sprintf('`%s` %s NULL', $field['name'], $field['sqlType']);
