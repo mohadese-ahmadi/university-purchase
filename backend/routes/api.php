@@ -11,6 +11,7 @@ use App\Modules\UniversityUnit\Controllers\UniversityUnitController;
 use App\Modules\UniversityUnit\Repositories\UniversityUnitRepository;
 
 return static function (Router $router): void {
+    (require __DIR__ . "/account.php")($router);
     // Create a connection only when a matched endpoint needs one.
     $controller = static function (): UniversityUnitController {
         $pdo = ConnectionFactory::create();
