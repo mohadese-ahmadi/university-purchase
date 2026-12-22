@@ -335,21 +335,21 @@ dd {
 .tip i {
   margin-top: 3px;
 }
-#extra:not(:empty) {
+#dynamicFields:not(:empty) {
   border-top: 1px dashed #dbe3eb;
   margin-top: 22px;
   padding-top: 16px;
 }
-#extra > div + div {
+#dynamicFields > div + div {
   margin-top: 14px;
 }
-#extra h3 {
+#dynamicFields h3 {
   font-size: 14px;
   color: var(--green);
   font-weight: bold;
   margin: 0 0 15px;
 }
-#extra small {
+#dynamicFields small {
   color: var(--soft);
 }
 .error,
@@ -556,3 +556,14 @@ nav {
     justify-self: end;
   }
 }
+
+.unit-row > .field-rules {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.field-rules:empty { display: none; }
+.field-rules label { width: min(100%, 175px); }
+.field-rules small { color: var(--muted); }
