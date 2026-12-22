@@ -567,3 +567,26 @@ nav {
 .field-rules:empty { display: none; }
 .field-rules label { width: min(100%, 175px); }
 .field-rules small { color: var(--muted); }
+
+.purchase-bar, .purchase-line, .purchase-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.purchase-line, .purchase-row {
+  margin-top: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.purchase-line strong { white-space: pre-wrap; }
+.purchase-row { width: 100%; text-align: start; padding-inline: 8px; }
+.purchase-row > span:first-child { flex: 1 1 220px; min-width: 0; }
+.purchase-row small { display: block; color: var(--soft); }
+.purchase-row b { color: var(--green); }
+.purchase-row:hover, .purchase-row:focus-visible { background: #edf8f5; }
+@media (max-width: 600px) {
+  .purchase-row > span:first-child { flex-basis: 100%; }
+}

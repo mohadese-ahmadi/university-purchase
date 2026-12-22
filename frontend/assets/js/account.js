@@ -1,3 +1,4 @@
+import { renderPurchases } from "./purchases.js";
 import { $, node, icons, api, problem } from "./common.js";
 import { renderUnit } from "./unit.js";
 let user = null,
@@ -26,26 +27,28 @@ function home() {
 }
 function identity(data) {
   const next = data.user;
-  if ((!next || next.role !== "admin" || next.id !== user?.id) && page === "units") home();
+  if ((!next || next.role !== "admin" || next.id !== user?.id) && page !== "form") home();
   user = next;
   $("name").textContent = user?.username || "کاربر مهمان";
   $("login").textContent = user ? "خروج از حساب" : "ورود به سامانه";
   const nav = $("privateNav");
   nav.replaceChildren();
   if (user?.role !== "admin") return;
-  if (!data.menu?.units) return;
-  const button = node("button"),
-    icon = node("i");
-  icon.dataset.icon = "uni";
-  button.dataset.page = "units";
-  button.classList.toggle("selected", page === "units");
-  button.append(icon, data.menu.units);
-  button.onclick = () => {
-    if (page === "units") return drawer(false);
-    display("units", data.menu.units);
-    renderUnit(home, sync);
-  };
-  nav.append(button);
+  for (const [key, iconName] of [["units", "uni"], ["purchases", "receipt"]]) {
+    if (!data.menu?.[key]) continue;
+    const button = node("button"), icon = node("i");
+    icon.dataset.icon = iconName;
+    button.dataset.page = key;
+    button.classList.toggle("selected", page === key);
+    button.append(icon, data.menu[key]);
+    button.onclick = () => {
+      if (page === key) return drawer(false);
+      display(key, data.menu[key]);
+      if (key === "units") renderUnit(home, sync);
+      else renderPurchases(sync);
+    };
+    nav.append(button);
+  }
   icons();
 }
 async function sync() {
