@@ -15,7 +15,10 @@ final class AuthController
     public function me(): void
     {
         $user = $this->auth->current();
-        $menu = ($user['role'] ?? '') === 'admin' ? ['units' => 'تعریف واحد دانشگاهی'] : [];
+        $menu = ($user['role'] ?? '') === 'admin' ? [
+            'units' => 'تعریف واحد دانشگاهی',
+            'purchases' => 'درخواست‌های ثبت‌شده',
+        ] : [];
         JsonResponse::send(['status' => 'success', 'data' => compact('user', 'menu')]);
     }
 

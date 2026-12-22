@@ -9,7 +9,9 @@ use App\Modules\Auth\Controllers\AuthController;
 use App\Modules\Auth\Repositories\UserRepository;
 use App\Modules\Auth\Services\AuthService;
 use App\Modules\DynamicForm\Repositories\FieldDefinitionRepository;
+use App\Modules\PurchaseRequest\Controllers\AdminPurchaseController;
 use App\Modules\PurchaseRequest\Controllers\PurchaseRequestController;
+use App\Modules\PurchaseRequest\Repositories\PurchaseReadRepository;
 use App\Modules\UniversityUnit\Controllers\CreateUnitController;
 use App\Modules\UniversityUnit\Controllers\UniversityUnitController;
 use App\Modules\UniversityUnit\Repositories\UnitSchemaRepository;
@@ -59,6 +61,17 @@ return static function (Router $router): void {
     });
 
     // Administration
+    $readPurchases = static function (?string $id = null): void {
+        $db = ConnectionFactory::create();
+        $controller = new AdminPurchaseController(
+            new AuthService(new UserRepository($db)),
+            new PurchaseReadRepository($db)
+        );
+        $controller->read($id);
+    };
+    $router->add('GET', '/api/v1/admin/purchase-requests', $readPurchases);
+    $router->add('GET', '/api/v1/admin/purchase-requests/{id}', $readPurchases);
+
     $router->add('POST', '/api/v1/admin/units', static function (): void {
         $db = ConnectionFactory::create();
         $auth = new AuthService(new UserRepository($db));
