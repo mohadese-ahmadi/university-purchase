@@ -119,9 +119,9 @@ async function loadFields() {
         ? new Date(v + "T00:00:00Z").toLocaleDateString("fa-IR-u-ca-persian", {timeZone: "UTC"})
         : fa(v);
       const hints = [];
-      if (rules.max_length) hints.push("حداکثر " + fa(rules.max_length) + " نویسه");
-      if (rules.min != null) hints.push("حداقل " + format(rules.min));
-      if (rules.max != null) hints.push("حداکثر " + format(rules.max));
+      if (rules.max_length) hints.push("حداکثر " + fa(rules.max_length) + " کارکتر");
+      // if (rules.min != null) hints.push("حداقل " + format(rules.min));
+      // if (rules.max != null) hints.push("حداکثر " + format(rules.max));
       if (hints.length) wrap.append(node("small", hints.join("، ")));
       if (f.field_type === "date") {
         input.dir = "ltr";
